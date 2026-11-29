@@ -89,3 +89,20 @@ async def test_require_user_unknown_user_id_in_cookie_raises_401(client, db_conn
     with pytest.raises(HTTPException) as exc:
         await require_user(study_session=token)
     assert exc.value.status_code == 401
+
+
+@pytest.mark.asyncio
+async def test_issued_cookie_is_proxy_safe_and_resolves(client, db_conn):
+    """issue_session writes a cookie value without quotes or commas (reverse proxies
+    built on Go's net/http drop such values) and require_user resolves it."""
+    from fastapi import Response
+    from app.auth import issue_session, require_user, COOKIE_NAME, SENTINEL_USER_ID
+
+    response = Response()
+    issue_session(response, SENTINEL_USER_ID)
+    set_cookie = response.headers["set-cookie"]
+    value = set_cookie.split(f"{COOKIE_NAME}=", 1)[1].split(";", 1)[0]
+    assert '"' not in value and "," not in value and "\\" not in value
+
+    user = await require_user(study_session=value)
+    assert user.id == SENTINEL_USER_ID

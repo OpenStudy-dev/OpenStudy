@@ -1,3 +1,4 @@
+import base64
 import json
 import time
 from contextvars import ContextVar
@@ -118,7 +119,10 @@ async def verify_password_for_user(email: str, plain: str) -> Optional[User]:
 def issue_session(response: Response, user_id: UUID) -> None:
     s = get_settings()
     payload = json.dumps({"u": str(user_id), "iat": int(time.time())}).encode("utf-8")
-    token = _signer().sign(payload).decode()
+    # base64url keeps the cookie value free of quotes and commas. Reverse proxies that
+    # re-parse Cookie headers (e.g. NetBird's, built on Go's net/http) drop values Go
+    # considers invalid, which logged users out right after sign-in.
+    token = _signer().sign(base64.urlsafe_b64encode(payload).rstrip(b"=")).decode()
     response.set_cookie(
         key=COOKIE_NAME,
         value=token,
@@ -186,8 +190,10 @@ async def optional_user(
         set_current_user_id(user.id)
         return user
 
-    # New: cookie signed JSON {u, iat}.
+    # Cookie signed JSON {u, iat}; current cookies wrap it in base64url, older ones are raw JSON.
     try:
+        if not raw.startswith(b"{"):
+            raw = base64.urlsafe_b64decode(raw + b"=" * (-len(raw) % 4))
         data = json.loads(raw.decode("utf-8"))
         user_id = UUID(data["u"])
     except (json.JSONDecodeError, KeyError, ValueError):

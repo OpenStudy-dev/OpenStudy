@@ -65,7 +65,7 @@ markupsafe==3.0.4
     # via jinja2
 mcp==1.30.0
     # via openstudy-api
-opentelemetry-api==1.45.1
+opentelemetry-api==1.45.2
     # via fastapi
 psycopg==3.3.6
     # via openstudy-api

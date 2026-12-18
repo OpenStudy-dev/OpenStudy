@@ -23,6 +23,10 @@ updates:
       backend:
         applies-to: version-updates
         update-types: ["minor", "patch"]
+    ignore:
+      # 2.x drops mcp.server.fastmcp, which the MCP server is built on.
+      - dependency-name: "mcp"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
@@ -46,3 +50,7 @@ updates:
     directory: "/"
     schedule: { interval: "weekly", day: "monday", time: "07:00", timezone: "Europe/Berlin" }
     cooldown: { default-days: 7 }
+    ignore:
+      # A Postgres major needs pg_upgrade on existing data; never a one-click bump.
+      - dependency-name: "postgres"
+        update-types: ["version-update:semver-major"]

@@ -13,7 +13,7 @@ services:
   postgres:
     # Exact minor + digest. deploy.sh refuses a major-version change here
     # (that needs pg_upgrade / dump-restore, not a container swap).
-    image: postgres:16.15-alpine@sha256:f4610795587492cd4fb887c2dc3de301b813278bb6f616992061141b5f15ac36
+    image: postgres:16.15-alpine@sha256:aa6cb33cf4c19c765cefcf48d96176258800870a9a1e930ad126200f9d825139
     container_name: openstudy-postgres
     restart: unless-stopped
     env_file:

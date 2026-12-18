@@ -29,7 +29,10 @@ jobs:
       - name: Ruff lint
         run: uv run --no-sync ruff check app/ tests/ scripts/
       - name: Tests (Postgres testcontainer)
-        run: uv run --no-sync pytest -q
+        # Throwaway per-run secret; the app refuses to start without one.
+        run: |
+          export SESSION_SECRET="$(python -c 'import secrets; print(secrets.token_urlsafe(48))')"
+          uv run --no-sync pytest -q
       - name: Docker build smoke
         run: |
           docker compose --env-file .env.example config -q || true

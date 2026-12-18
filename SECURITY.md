@@ -66,3 +66,6 @@ We credit researchers who report responsibly, in the form they prefer.
 - 2026-09: [Md Rabbi Hossain](https://x.com/csrrabbi). Consent-phishing
   path via open client registration with an attacker-controlled redirect
   URI.
+- 2026-12: [@baby407](https://github.com/baby407). Any signed-in member
+  could replace the operator's TOTP secret through the two-factor setup
+  endpoints.

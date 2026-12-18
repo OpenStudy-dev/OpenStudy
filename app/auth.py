@@ -7,7 +7,6 @@ from functools import lru_cache
 from typing import Optional
 from uuid import UUID
 
-import pyotp
 from fastapi import Cookie, HTTPException, Response, status
 from itsdangerous import TimestampSigner, BadSignature, SignatureExpired
 from argon2 import PasswordHasher
@@ -234,31 +233,3 @@ def utcnow() -> datetime:
 
 def in_window(dt: datetime, minutes: int) -> bool:
     return dt >= utcnow() - timedelta(minutes=minutes)
-
-
-# ── TOTP (RFC 6238) ─────────────────────────────────────────────────────────
-
-async def get_totp_state() -> tuple[bool, Optional[str]]:
-    """Compatibility shim — delegates to app.services.totp.
-
-    Passes SENTINEL_USER_ID; Phase 3 will wire real user identity here.
-    """
-    from .services import totp as totp_svc
-    return await totp_svc.get_state(SENTINEL_USER_ID)
-
-
-async def is_totp_required() -> bool:
-    enabled, secret = await get_totp_state()
-    return enabled and bool(secret)
-
-
-async def verify_totp(code: Optional[str]) -> bool:
-    if not code:
-        return False
-    code = code.strip().replace(" ", "")
-    if not code.isdigit() or len(code) != 6:
-        return False
-    enabled, secret = await get_totp_state()
-    if not enabled or not secret:
-        return False
-    return pyotp.TOTP(secret).verify(code, valid_window=1)

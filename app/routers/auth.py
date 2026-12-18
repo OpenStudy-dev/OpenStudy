@@ -5,15 +5,12 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from ..services import totp as totp_svc
 from ..services import auth_signup as signup_svc
 from ..auth import (
-    SENTINEL_USER_ID,
     User,
     clear_session,
-    is_totp_required,
     issue_session,
-    optional_auth,
-    require_auth,
+    optional_user,
+    require_user,
     verify_password_for_user,
-    verify_totp,
 )
 from ..ratelimit import check_login_rate, record_login_attempt, check_auth_rate
 from ..schemas import LoginRequest, SessionInfo, TotpSetupResponse, TotpVerifyRequest, SignupRequest, ForgotRequest, ResetRequest
@@ -57,49 +54,55 @@ async def login(body: LoginRequest, request: Request, response: Response) -> Ses
 @router.post("/logout", response_model=SessionInfo)
 async def logout(response: Response) -> SessionInfo:
     clear_session(response)
-    return SessionInfo(authed=False, totp_enabled=await is_totp_required())
+    return SessionInfo(authed=False, totp_enabled=False)
 
 
 @router.get("/session", response_model=SessionInfo)
-async def session(authed: bool = Depends(optional_auth)) -> SessionInfo:
-    return SessionInfo(authed=authed, totp_enabled=await is_totp_required())
+async def session(user: Optional[User] = Depends(optional_user)) -> SessionInfo:
+    if user is None:
+        return SessionInfo(authed=False, totp_enabled=False)
+    enabled, secret = await totp_svc.get_state(user.id)
+    return SessionInfo(authed=True, totp_enabled=bool(enabled and secret))
 
 
-# ── TOTP setup / disable (auth-gated) ──────────────────────────────────────
+# ── TOTP setup / disable (auth-gated, always the signed-in user's own factor) ──
 
 @router.post("/totp/setup", response_model=TotpSetupResponse)
-async def totp_setup(_: bool = Depends(require_auth)) -> TotpSetupResponse:
-    """Generate a fresh TOTP secret. Does NOT enable yet — must call /totp/enable
-    with a valid code from an authenticator app first. The secret is stored on
-    the singleton row but `totp_enabled` stays false until confirmed."""
+async def totp_setup(user: User = Depends(require_user)) -> TotpSetupResponse:
+    """Generate a fresh TOTP secret for the signed-in user. Does NOT enable yet:
+    /totp/enable with a valid code confirms it. Refused while a factor is
+    already enabled, so a stolen session can't swap the authenticator; the
+    user must /totp/disable (which needs a current code) first."""
+    enabled, secret = await totp_svc.get_state(user.id)
+    if enabled and secret:
+        raise HTTPException(status.HTTP_409_CONFLICT, "totp already enabled — disable it first")
     secret = pyotp.random_base32()
-    # Upsert: on a fresh DB the singleton row may not exist yet, in which case
-    # a bare UPDATE silently matches zero rows and the secret is lost — the
-    # caller then sees 200 here but a 400 on /enable. Fixed via ON CONFLICT.
-    await totp_svc.set_pending(SENTINEL_USER_ID, secret)
-    uri = pyotp.TOTP(secret).provisioning_uri(name="admin", issuer_name="OpenStudy")
+    await totp_svc.set_pending(user.id, secret)
+    uri = pyotp.TOTP(secret).provisioning_uri(name=user.email, issuer_name="OpenStudy")
     return TotpSetupResponse(secret=secret, provisioning_uri=uri)
 
 
 @router.post("/totp/enable", response_model=SessionInfo)
-async def totp_enable(body: TotpVerifyRequest, _: bool = Depends(require_auth)) -> SessionInfo:
+async def totp_enable(body: TotpVerifyRequest, user: User = Depends(require_user)) -> SessionInfo:
     """Confirm setup by submitting a 6-digit code from the authenticator."""
-    enabled, secret = await totp_svc.get_state(SENTINEL_USER_ID)
+    enabled, secret = await totp_svc.get_state(user.id)
+    if enabled:
+        raise HTTPException(status.HTTP_409_CONFLICT, "totp already enabled")
     if not secret:
         raise HTTPException(400, "no pending TOTP secret — call /setup first")
-    code = body.code.strip().replace(" ", "")
-    if not pyotp.TOTP(secret).verify(code, valid_window=1):
+    if not _verify_totp_code(body.code, secret):
         raise HTTPException(401, "invalid code")
-    await totp_svc.enable(SENTINEL_USER_ID)
+    await totp_svc.enable(user.id)
     return SessionInfo(authed=True, totp_enabled=True)
 
 
 @router.post("/totp/disable", response_model=SessionInfo)
-async def totp_disable(body: TotpVerifyRequest, _: bool = Depends(require_auth)) -> SessionInfo:
+async def totp_disable(body: TotpVerifyRequest, user: User = Depends(require_user)) -> SessionInfo:
     """Disable TOTP. Must verify a current code so a stolen session can't disable."""
-    if not await verify_totp(body.code):
+    enabled, secret = await totp_svc.get_state(user.id)
+    if not enabled or not secret or not _verify_totp_code(body.code, secret):
         raise HTTPException(401, "invalid code")
-    await totp_svc.disable(SENTINEL_USER_ID)
+    await totp_svc.disable(user.id)
     return SessionInfo(authed=True, totp_enabled=False)
 
 

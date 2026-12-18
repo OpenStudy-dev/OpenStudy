@@ -4,7 +4,30 @@ All notable changes to OpenStudy will be documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versions follow [SemVer](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## v0.7.1 — Security fix
+
+**Update if your instance has more than one account.**
+
+### Security — two-factor setup wrote to the operator's account
+
+- The TOTP endpoints (`/api/auth/totp/setup`, `/enable`, `/disable`)
+  only checked that the caller was signed in, then always acted on the
+  operator's account. Any signed-in member could replace the operator's
+  TOTP secret, which locked the operator out of their own authenticator
+  and handed the member the new secret. A password was still needed to
+  sign in as the operator. Members also couldn't set up 2FA for
+  themselves. Introduced in v0.7.0 with multi-user support.
+- All three endpoints now act only on the signed-in user's own account.
+  Setup is refused while a factor is already enabled, so a stolen session
+  can't swap the authenticator without a current code. `/api/auth/session`
+  reports the caller's own 2FA state.
+- Two-user regression tests in `tests/test_totp_isolation.py`.
+- Reported privately by [@baby407](https://github.com/baby407).
+
+**After updating:** if anyone else has an account on your instance, check
+that your own authenticator still works. If it doesn't, reset your TOTP:
+`UPDATE users SET totp_enabled = false, totp_secret = NULL WHERE email = '<you>';`
+then set it up again in Settings.
 
 ### Added — static landing-only build
 

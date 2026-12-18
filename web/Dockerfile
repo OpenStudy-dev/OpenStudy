@@ -6,7 +6,7 @@
 # ─── Stage 1: build ────────────────────────────────────────────────────────
 # Pinned to version + digest (see the backend Dockerfile). Node 24.22.1
 # carries the fix for CVE-2026-111497 (Node2Shell).
-FROM node:24.22.1-alpine@sha256:06d7adf3e0ef61a13f1d28682726366f97a15aa1888c934d3ecec86c33918b53 AS build
+FROM node:26.14.0-alpine@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb AS build
 
 ENV PNPM_HOME=/pnpm
 ENV PATH=$PNPM_HOME:$PATH
@@ -41,7 +41,7 @@ COPY scripts ./scripts
 RUN cd web && pnpm build
 
 # ─── Stage 2: serve ────────────────────────────────────────────────────────
-FROM caddy:2.11.7-alpine@sha256:eb4d35b7452d1ab6171fbdbe8d9275b2301dad6dad92115d91e19fb9b24d510f
+FROM caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
 
 # The 2026-10-21 caddy image still ships brotli-libs 1.2.0 (needed by
 # libcurl). Caddy itself is a static Go binary and doesn't link it, but

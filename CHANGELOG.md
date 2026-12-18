@@ -4,6 +4,45 @@ All notable changes to OpenStudy will be documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versions follow [SemVer](https://semver.org/spec/v2.0.0.html).
 
+## v0.7.2 — Dependency security fixes
+
+### Security — dependencies
+
+Updated to the fixed versions for advisories published after v0.7.1:
+
+- **react-router** 7.18.4 → 7.18.7 (shipped in the frontend):
+  GHSA-2rq8-3rm6-2w8f, GHSA-qhgm-jj2j-75wj. Both concern server-side
+  rendering, which OpenStudy doesn't use, but the vulnerable code shipped.
+- **opentelemetry-api** 1.45.1 → 1.46.1 (backend): GHSA-mf5v-w3w3-f6cg,
+  denial of service through crafted `traceparent` headers.
+- Build and dev tooling: **vite** 8.3.4 → 8.4.2 (GHSA-p4f5-76q4-ffq7,
+  remote code execution through a network-exposed dev server),
+  **cross-spawn** → 7.1.1 (GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh,
+  GHSA-w3gc-668g-rf8f, command injection on Windows), **minimatch** → 11
+  (GHSA-c859-jr93-m5j4, GHSA-g3hv-75wg-m249), **semver** → 6.3.2 / 7.8.6
+  (GHSA-rfgr-cjwv-66j6). The transitive ones are forced through
+  `pnpm.overrides` in `web/package.json`.
+
+### Changed — supply-chain automation
+
+- **Dependabot:** alerts and security-fix PRs for npm and Python, and
+  monthly grouped updates for Docker images and GitHub Actions (7-day
+  cooldown). No major bumps for Postgres (needs `pg_upgrade`) or mcp (2.x
+  drops `mcp.server.fastmcp`).
+- **Daily OSV scan** (`.github/workflows/osv-scan.yml`) of every lockfile,
+  including malicious-package (`MAL-*`) entries.
+- **CI** now runs the full backend test suite and both frontend builds
+  (`build`, `build:landing`), with read-only permissions.
+- Python cooldown is a rolling `exclude-newer = "7 days"` instead of a
+  date that had to be advanced by hand.
+- GitHub Actions bumped (setup-python 7.1.0, setup-uv 10.4.2, pnpm
+  action-setup 6.1.1, setup-node 7.2.0), still pinned by commit SHA.
+
+### Removed
+
+- `requirements.txt`: stale, unused (Docker and CI install from `uv.lock`).
+- `.github/workflows/deploy.yml`: it deployed to the retired hosted server.
+
 ## v0.7.1 — Security fix
 
 **Update if your instance has more than one account.**

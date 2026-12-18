@@ -6,9 +6,12 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   backend:
-    name: Backend (ruff + docker build)
+    name: Backend (ruff + tests + docker build)
     runs-on: ubuntu-latest
     steps:
       # Actions are pinned to full commit SHAs (tags are mutable).
@@ -25,13 +28,15 @@ jobs:
         run: uv sync --frozen
       - name: Ruff lint
         run: uv run --no-sync ruff check app/ tests/ scripts/
+      - name: Tests (Postgres testcontainer)
+        run: uv run --no-sync pytest -q
       - name: Docker build smoke
         run: |
           docker compose --env-file .env.example config -q || true
           docker build -t openstudy:ci-smoke .
 
   frontend:
-    name: Frontend (tsc)
+    name: Frontend (tsc + build)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -51,5 +56,7 @@ jobs:
           cache-dependency-path: 'web/pnpm-lock.yaml'
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-      - name: Type-check
-        run: pnpm exec tsc -b
+      - name: Type-check and build
+        run: pnpm run build
+      - name: Landing-only build
+        run: pnpm run build:landing

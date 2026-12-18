@@ -1,0 +1,24 @@
+name: OSV scan
+
+# Daily check of every lockfile against OSV (known vulnerabilities and MAL-*
+# malicious-package entries). A safety net next to Dependabot: a red run means
+# something in the lockfiles became known-bad. Findings show up under
+# Security > Code scanning.
+on:
+  schedule:
+    - cron: "30 5 * * *"
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+  security-events: write
+
+jobs:
+  scan:
+    # Pinned to the v2.7.1 commit (tags are mutable).
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1

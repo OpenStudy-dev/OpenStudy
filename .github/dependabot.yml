@@ -1,0 +1,48 @@
+# Dependency updates. Security fixes come as their own PRs as soon as an
+# advisory lands (they skip the cooldown). Routine updates come grouped once a
+# week, and only for releases at least 7 days old (worm window). Nothing
+# merges on its own: CI must pass and a maintainer merges.
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/web"
+    schedule: { interval: "weekly", day: "monday", time: "07:00", timezone: "Europe/Berlin" }
+    cooldown: { default-days: 7 }
+    open-pull-requests-limit: 5
+    groups:
+      web:
+        applies-to: version-updates
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: "uv"
+    directory: "/"
+    schedule: { interval: "weekly", day: "monday", time: "07:00", timezone: "Europe/Berlin" }
+    cooldown: { default-days: 7 }
+    open-pull-requests-limit: 5
+    groups:
+      backend:
+        applies-to: version-updates
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule: { interval: "weekly", day: "monday", time: "07:00", timezone: "Europe/Berlin" }
+    cooldown: { default-days: 7 }
+    groups:
+      actions:
+        applies-to: version-updates
+        patterns: ["*"]
+
+  - package-ecosystem: "docker"
+    directories: ["/", "/web"]
+    schedule: { interval: "weekly", day: "monday", time: "07:00", timezone: "Europe/Berlin" }
+    cooldown: { default-days: 7 }
+    groups:
+      images:
+        applies-to: version-updates
+        patterns: ["*"]
+
+  - package-ecosystem: "docker-compose"
+    directory: "/"
+    schedule: { interval: "weekly", day: "monday", time: "07:00", timezone: "Europe/Berlin" }
+    cooldown: { default-days: 7 }

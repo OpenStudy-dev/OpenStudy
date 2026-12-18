@@ -36,7 +36,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-i18next": "^17.0.21",
-    "react-router": "^7.18.4",
+    "react-router": "^7.18.5",
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.0"
   },
@@ -56,11 +56,15 @@
     "tailwindcss-animate": "^1.0.7",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.71.2",
-    "vite": "^8.3.4"
+    "vite": "^8.3.7"
   },
   "pnpm": {
     "overrides": {
-      "postcss-selector-parser": "^7.1.6"
+      "postcss-selector-parser": "^7.1.6",
+      "cross-spawn": "^7.1.1",
+      "minimatch": "^11.0.8",
+      "semver@6": "^6.3.2",
+      "semver@7": "^7.8.6"
     }
   }
 }

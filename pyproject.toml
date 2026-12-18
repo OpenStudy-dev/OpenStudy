@@ -25,14 +25,11 @@ dependencies = [
 
 [tool.uv]
 package = false
-# Supply-chain cooldown: pinned date instead of rolling "N days" so security
-# pins set today don't conflict with the cooldown window. Bump this when
-# adopting new packages. Advanced 2026-10-24 (/depend): today minus 7 days.
-exclude-newer = "2026-10-17T00:00:00Z"
-# Per-package exceptions — each needs the advisory it exists for.
-# certifi 2026.10.19 removes the compromised emSign ECC Root CA - G3
-# (GHSA-6q48-6c7w-9gw2); released inside the 7-day window.
-exclude-newer-package = { certifi = "2026-10-21T00:00:00Z" }
+# Supply-chain cooldown: never resolve a release younger than 7 days (worm
+# window). Rolling, so Dependabot PRs and `uv lock --upgrade` respect it too.
+exclude-newer = "7 days"
+# Per-package exceptions for security fixes released inside the window go in
+# exclude-newer-package, each with the advisory it exists for.
 
 [dependency-groups]
 dev = [

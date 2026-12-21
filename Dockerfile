@@ -35,8 +35,8 @@ COPY migrations ./migrations
 # Final install (in case pyproject changed locally).
 RUN uv sync --frozen --no-dev
 
-# Run as an unprivileged user. uid 1000 matches the owner of STUDY_ROOT
-# (/opt/courses) on the host, which n8n's Moodle sync also writes as.
+# Run as an unprivileged user. STUDY_ROOT (/opt/courses) on the host must be
+# owned by uid 1000 (see INSTALL.md).
 # The venv and source stay root-owned and read-only to the app.
 RUN groupadd --system --gid 1000 app \
     && useradd --system --uid 1000 --gid app --home-dir /nonexistent --no-create-home app

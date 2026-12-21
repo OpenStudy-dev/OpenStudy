@@ -45,7 +45,7 @@ OpenStudy is multi-tenant. In scope:
 
 Out of scope:
 
-- Bugs in third-party services (Hetzner, Cloudflare, Telegram).
+- Bugs in third-party services (hosting providers, Cloudflare, Telegram).
 - Denial of service that the existing rate limits are designed to absorb.
 - Self-XSS, or social engineering of the operator.
 - Misconfigured self-hosted installs (weak passwords, exposed env files).

@@ -33,7 +33,8 @@ On the box that will run the stack:
 
 On a workstation (which can be the same box) for building the frontend:
 
-- **Node 20+** + **pnpm** (`corepack enable && corepack prepare pnpm@latest --activate`)
+- **Node 22.12+** (24 recommended) + **pnpm** (`corepack enable`; the exact
+  version is pinned in `web/package.json`)
 
 That's it. No Python on the host — the backend builds inside Docker.
 
@@ -115,6 +116,17 @@ PUBLIC_SHOW_LANDING=false
 ---
 
 ## 4. Bring up the stack
+
+The backend container runs as an unprivileged user (uid 1000) and stores
+course files in `/opt/courses` on the host. Create the folder and hand it to
+that user first, otherwise uploads fail with a permission error:
+
+```bash
+sudo mkdir -p /opt/courses
+sudo chown -R 1000:1000 /opt/courses
+```
+
+Then:
 
 ```bash
 ./deploy.sh
@@ -282,6 +294,11 @@ git pull
 ```
 
 That's it — the script handles build, migrate, health-check, and rollback.
+Watch [Releases](https://github.com/OpenStudy-dev/OpenStudy/releases) for
+security updates.
+
+**Upgrading from v0.7.0 or older:** the backend no longer runs as root. Run
+`sudo chown -R 1000:1000 /opt/courses` once before `./deploy.sh`.
 
 If you only changed env vars (no code), use `--skip-build`:
 

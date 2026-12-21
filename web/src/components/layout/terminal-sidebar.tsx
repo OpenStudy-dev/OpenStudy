@@ -1,5 +1,5 @@
 /**
- * Terminal-theme sidebar — ported from docs/examples/openstudy-v2.html.
+ * Terminal-theme sidebar — ported from the v2 design prototype.
  * Renders instead of <Sidebar> when theme === "terminal".
  * Mirrors real data: courses, settings, dashboard counters.
  */

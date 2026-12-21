@@ -1,5 +1,5 @@
 /**
- * CYBERPUNK TERMINAL dashboard — ported from docs/examples/openstudy-v2.html
+ * CYBERPUNK TERMINAL dashboard — ported from the v2 design prototype
  * Renders only when app theme === "terminal". Uses real API data.
  */
 import { useState } from "react";

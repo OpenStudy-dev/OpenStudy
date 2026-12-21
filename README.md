@@ -12,9 +12,9 @@ A self-hostable personal study dashboard. Track your **courses, schedule, lectur
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue)
 ![Stack: FastAPI + React 19](https://img.shields.io/badge/stack-FastAPI%20%2B%20React%2019-0ea5e9)
 ![Database: Postgres 16](https://img.shields.io/badge/db-Postgres%2016-336791)
-![AI: MCP-native (44 tools)](https://img.shields.io/badge/AI-MCP--native%2044%20tools-7c3aed)
+![AI: MCP-native (40+ tools)](https://img.shields.io/badge/AI-MCP--native%2040%2B%20tools-7c3aed)
 ![Self-hosted](https://img.shields.io/badge/hosting-self--hosted-111)
-![Version: v0.7.0](https://img.shields.io/badge/version-v0.7.0-green)
+[![Latest release](https://img.shields.io/github/v/release/OpenStudy-dev/OpenStudy?color=green&label=version)](https://github.com/OpenStudy-dev/OpenStudy/releases/latest)
 
 ### Five themes — pick the one that fits your brain
 
@@ -112,7 +112,7 @@ The dashboard is where I see things. Claude is how I edit them. Same database be
 
 ## What makes it different
 
-The MCP server ships with **44 tools — anything you can do in the UI, Claude can do too**. Create a study topic, mark something studied, upload a file, render a PDF as images, whatever.
+The MCP server ships with **40+ tools — anything you can do in the UI, Claude can do too**. Create a study topic, mark something studied, upload a file, render a PDF as images, whatever.
 
 - **Multi-tenant:** every owned table carries a `user_id` FK. Data isolation is enforced at the service layer (WHERE filters) and the schema layer (composite FKs + RLS policies). Run it solo or flip `SIGNUPS_ENABLED=true` to open registration — same codebase, same deploy.
 
@@ -123,7 +123,7 @@ Plug it into Claude.ai as a custom connector (full OAuth 2.1) and those tools ar
 Before you start, have:
 
 - **Docker** + **Docker Compose v2.30+** (the stack — Postgres, FastAPI, frontend — all run as containers)
-- **Node 20+** and **pnpm** (via [corepack](https://pnpm.io/installation#using-corepack)) for building the frontend
+- **Node 22.12+** (24 recommended) and **pnpm** (via [corepack](https://pnpm.io/installation#using-corepack)) for building the frontend
 - A **public hostname pointing at your box** if you want Claude.ai or the Claude iOS app to reach the MCP endpoint (Claude Code can use `localhost`)
 - **~15 minutes** for first-time setup
 
@@ -177,6 +177,9 @@ chmod 600 .env .env.docker
 **3. Bring up the stack.**
 
 ```bash
+# The backend runs as uid 1000 and stores course files here:
+sudo mkdir -p /opt/courses && sudo chown -R 1000:1000 /opt/courses
+
 ./deploy.sh
 ```
 
@@ -231,7 +234,7 @@ claude mcp add --transport http --scope user \
   openstudy https://your-domain.tld/mcp
 ```
 
-Both flows open your dashboard's login in a browser for the one-time OAuth consent. After that, the same 44 tools are live wherever you use Claude:
+Both flows open your dashboard's login in a browser for the one-time OAuth consent. After that, the same tools are live wherever you use Claude:
 
 - *"list my courses"* / *"what's due this week?"* / *"what did we cover in RN last week?"*
 - *"we just finished lecture 3 of ASB, we covered topics X, Y, Z — create the lecture and topics"* → Claude calls `create_lecture` + `add_lecture_topics`
@@ -257,12 +260,13 @@ web/
   src/              Vite + React 19 + Tailwind + shadcn/ui frontend
 scripts/
   run_migrations.py Idempotent migration runner with checksum tracking
-docker-compose.yml  Postgres + FastAPI on an internal network
+docker-compose.yml  Postgres + FastAPI + frontend on an internal network
 Dockerfile          Builds the openstudy:latest image
 deploy.sh           Build → migrate → roll → health-gate → rollback-on-fail
 docs/
   claude-ai-system-prompt.md    Template + walkthrough for a Claude.ai Project
-  examples/                     Real lived-in versions, including the brief that produced this UI
+  claude-design-prompt.md       Prompt template for designing new theme variants
+  RLS.md                        Enforcing Postgres row-level security
 ```
 
 ## Stack
@@ -278,7 +282,7 @@ Three containers behind a single host-side reverse proxy:
 
 ## Design
 
-The visual design was prototyped in [Claude Design](https://claude.ai/design). The brief that produced this UI is at [`docs/examples/design-brief-example.md`](./docs/examples/design-brief-example.md).
+The visual design was prototyped in [Claude Design](https://claude.ai/design). A prompt template for designing new variants is at [`docs/claude-design-prompt.md`](./docs/claude-design-prompt.md).
 
 ## License
 
@@ -399,7 +403,9 @@ Das Dashboard ist, wo ich Dinge sehe. Claude ist, wie ich sie bearbeite. Dieselb
 
 ## Was es ausmacht
 
-Der MCP-Server bringt **44 Tools — alles, was du in der UI machen kannst, kann Claude auch**. Lernthema anlegen, etwas als studied markieren, eine Datei hochladen, ein PDF als Bilder rendern, was auch immer.
+Der MCP-Server bringt **40+ Tools — alles, was du in der UI machen kannst, kann Claude auch**. Lernthema anlegen, etwas als studied markieren, eine Datei hochladen, ein PDF als Bilder rendern, was auch immer.
+
+- **Multi-Tenant:** jede nutzerbezogene Tabelle hat einen `user_id`-Fremdschlüssel. Die Daten sind auf Service-Ebene (WHERE-Filter) und Schema-Ebene (zusammengesetzte Fremdschlüssel + RLS-Policies) getrennt. Allein nutzen oder mit `SIGNUPS_ENABLED=true` die Registrierung öffnen — gleiche Codebasis, gleiches Deployment.
 
 Stöpsel den Connector in Claude.ai (voller OAuth 2.1) und dieselben Tools sind in **Claude Code auf dem Laptop, Claude.ai im Browser und der Claude-iOS-App auf dem Handy** live. Egal wo du Claude öffnest — es hat denselben Blick auf deinen Studienalltag wie du.
 
@@ -408,7 +414,7 @@ Stöpsel den Connector in Claude.ai (voller OAuth 2.1) und dieselben Tools sind 
 Bevor es losgeht, solltest du haben:
 
 - **Docker** + **Docker Compose v2.30+** (der ganze Stack — Postgres, FastAPI-Backend, Frontend — läuft als Container)
-- **Node 20+** und **pnpm** (via [corepack](https://pnpm.io/installation#using-corepack)) zum Bauen des Frontends
+- **Node 22.12+** (24 empfohlen) und **pnpm** (via [corepack](https://pnpm.io/installation#using-corepack)) zum Bauen des Frontends
 - Einen **öffentlichen Hostnamen, der auf deine Box zeigt**, falls Claude.ai oder die Claude-iOS-App den MCP-Endpoint erreichen sollen (Claude Code geht auch mit `localhost`)
 - **~15 Minuten** fürs erste Setup
 
@@ -462,6 +468,9 @@ chmod 600 .env .env.docker
 **3. Stack starten.**
 
 ```bash
+# Das Backend läuft als uid 1000 und speichert Kursdateien hier:
+sudo mkdir -p /opt/courses && sudo chown -R 1000:1000 /opt/courses
+
 ./deploy.sh
 ```
 
@@ -517,7 +526,7 @@ claude mcp add --transport http --scope user \
   openstudy https://your-domain.tld/mcp
 ```
 
-Beide Flows öffnen den Login deines Dashboards im Browser fürs einmalige OAuth-Consent. Danach sind dieselben 44 Tools überall verfügbar, wo du Claude nutzt:
+Beide Flows öffnen den Login deines Dashboards im Browser fürs einmalige OAuth-Consent. Danach sind dieselben Tools überall verfügbar, wo du Claude nutzt:
 
 - *„list meine Kurse"* / *„was ist diese Woche fällig?"* / *„was haben wir letzte Woche in RN gemacht?"*
 - *„wir sind mit VL 3 von ASB fertig, wir haben X, Y, Z behandelt — leg die Vorlesung und die Themen an"* → Claude ruft `create_lecture` + `add_lecture_topics`
@@ -543,12 +552,13 @@ web/
   src/              Vite + React 19 + Tailwind + shadcn/ui Frontend
 scripts/
   run_migrations.py Idempotenter Migrations-Runner mit Checksum-Tracking
-docker-compose.yml  Postgres + FastAPI auf einem internen Netzwerk
+docker-compose.yml  Postgres + FastAPI + Frontend auf einem internen Netzwerk
 Dockerfile          Baut das openstudy:latest-Image
 deploy.sh           Build → Migrate → Roll → Health-Gate → Auto-Rollback
 docs/
   claude-ai-system-prompt.md    Vorlage + Walkthrough für ein Claude.ai-Project
-  examples/                     echte, gelebte Versionen, inklusive des Briefs, aus dem diese UI entstand
+  claude-design-prompt.md       Prompt-Vorlage für neue Theme-Varianten
+  RLS.md                        Postgres Row-Level Security erzwingen
 ```
 
 ## Stack
@@ -564,7 +574,7 @@ Drei Container hinter einem einzelnen Reverse Proxy auf dem Host:
 
 ## Design
 
-Das visuelle Design wurde in [Claude Design](https://claude.ai/design) prototypt. Das Brief, aus dem diese UI entstanden ist, liegt in [`docs/examples/design-brief-example.md`](./docs/examples/design-brief-example.md).
+Das visuelle Design wurde in [Claude Design](https://claude.ai/design) prototypt. Eine Prompt-Vorlage für neue Varianten liegt in [`docs/claude-design-prompt.md`](./docs/claude-design-prompt.md).
 
 ## Lizenz
 
@@ -580,8 +590,8 @@ Vollständige Contributor-Notes (Setup, Stil, Tests, was eher rein- vs. rausfäl
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/logo-wordmark-with-mark-transparent-cream.svg">
-    <img alt="OpenStudy" src="docs/brand/logo-wordmark-with-mark-transparent.svg" width="320">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/wordmark/on-dark.svg">
+    <img alt="OpenStudy" src="docs/brand/wordmark/on-light.svg" width="320">
   </picture>
 </p>
 

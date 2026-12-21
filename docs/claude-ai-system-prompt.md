@@ -4,7 +4,7 @@ This is a guide for turning Claude.ai into a hands-on study assistant that lives
 
 ## What this does, in one paragraph
 
-The MCP connector exposes ~45 tools that read and write your dashboard. Without a system prompt, Claude will use them — but it'll guess at conventions, over-explain, ask redundant questions, or sometimes miss that it should call a tool at all. The system prompt tells Claude **who you are**, **what's in the dashboard**, **how to decide when to call a tool vs. answer from memory**, and **which edits need confirmation before it makes them**. Big quality-of-life upgrade — one-time 10-minute setup.
+The MCP connector exposes 40+ tools that read and write your dashboard. Without a system prompt, Claude will use them — but it'll guess at conventions, over-explain, ask redundant questions, or sometimes miss that it should call a tool at all. The system prompt tells Claude **who you are**, **what's in the dashboard**, **how to decide when to call a tool vs. answer from memory**, and **which edits need confirmation before it makes them**. Big quality-of-life upgrade — one-time 10-minute setup.
 
 ## Before you start
 
@@ -92,7 +92,7 @@ When I say "we just finished VL 3 of {{CODE1}} covering topics X, Y, Z":
 ## What you can't do (constraints of the Claude.ai chat environment)
 
 You don't have a filesystem, git, bash, or editor access. You have:
-- The OpenStudy MCP connector (~45 tools).
+- The OpenStudy MCP connector (40+ tools).
 - Whatever I upload in this chat (images, PDFs, text).
 - The Project knowledge files.
 

@@ -288,7 +288,7 @@ export default function Landing() {
               </div>
               <div className="mcp-side">
                 <div className="mcp-side-h">OpenStudy</div>
-                <div className="mcp-side-b">Your courses, lectures, deadlines, PDFs · 44 tools the AI can call</div>
+                <div className="mcp-side-b">Your courses, lectures, deadlines, PDFs · 40+ tools the AI can call</div>
               </div>
             </div>
           </div>
@@ -486,7 +486,7 @@ export default function Landing() {
               <span className="line"><span className="out">  ✓ openstudy-frontend   :8080</span></span>
               <span className="line"> </span>
               <span className="line"><span className="dol">$</span>claude mcp add --transport http openstudy https://your-domain/mcp</span>
-              <span className="line"><span className="ok">  ✓ handshake ok · 44 tools available</span></span>
+              <span className="line"><span className="ok">  ✓ handshake ok · tools available</span></span>
             </div>
           </div>
         </section>

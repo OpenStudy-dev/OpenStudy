@@ -32,7 +32,7 @@ Basically anything that makes the app better for someone self-hosting it. A non-
 - **i18n / localization** — the Slot `kind` labels are German (`Vorlesung`, `Übung`) by default. Making those user-configurable or translatable would help non-EU users a lot.
 - **New MCP tools** — if you find yourself wishing Claude could do `X` and there's a natural way to expose it, just add it. Pattern is in `app/mcp_tools.py`.
 - **Performance / bundle size** — the frontend chunk is bigger than it needs to be; someone who knows their way around Vite code-splitting could shave a lot.
-- **Tests** — the backend has 318 pytest tests; the frontend has none yet. A Vitest suite for the frontend is its own welcome PR.
+- **Tests** — the backend has a full pytest suite; the frontend has no tests yet. A Vitest suite for the frontend is its own welcome PR.
 
 ## Things worth a quick issue first
 
@@ -74,7 +74,7 @@ cd web && pnpm install && pnpm dev
 
 ## Testing
 
-The backend has a pytest suite (318 tests as of v0.7.0) that runs against a real Postgres testcontainer with per-test transaction rollback — every test gets a clean DB state without paying for container churn. Service-layer, MCP-tool, and end-to-end OAuth/login flows are all covered.
+The backend has a pytest suite that runs against a real Postgres testcontainer with per-test transaction rollback — every test gets a clean DB state without paying for container churn. You need Docker running. CI runs the whole suite plus the frontend build on every PR. Service-layer, MCP-tool, and end-to-end OAuth/login flows are all covered.
 
 ```bash
 uv run --no-sync pytest -q              # full suite

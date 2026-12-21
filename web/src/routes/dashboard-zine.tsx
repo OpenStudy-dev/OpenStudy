@@ -1,5 +1,5 @@
 /**
- * PASTEL ZINE dashboard — ported from docs/examples/openstudy-v3.html.
+ * PASTEL ZINE dashboard — ported from the v3 design prototype.
  * Renders when app theme === "zine". Uses real API data. Invented
  * flavor from the design file (weather line, issue number, price tag,
  * pull-quote) is intentionally omitted — we only surface fields we

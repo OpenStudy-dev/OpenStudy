@@ -4,7 +4,7 @@
 # Every external image is pinned to an exact version AND digest: the digest
 # is what Docker actually pulls, the tag documents it. Bump both together
 # (`docker buildx imagetools inspect <image>:<tag>`).
-FROM python:3.12.15-slim-trixie@sha256:a0f57064cbdcd6285fa45f51237ab0b35ea8ebaed06a1f5973e89e19dfb86704 AS base
+FROM python:3.15.3-slim-trixie@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a AS base
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
